@@ -1,0 +1,216 @@
+#include <stdio.h>
+#include <string.h>
+#define MAX 100
+struct Date {
+    int day, month, year;
+};
+    long long b;
+
+struct Task {
+    char student_name[100];
+    char student_id[20];
+    long long phone_number;
+    char bookid[20];
+    struct Date issueDate;
+    struct Date deadline;
+    int submited;
+};
+
+struct Task tasks[MAX];
+int count = 0;
+int isLeap(int year) {
+    return (year % 400 == 0 || (year % 4 == 0 && year % 100 != 0));
+}
+
+int getDaysInMonth(int month, int year) {
+    if (month == 2)
+        return isLeap(year) ? 29 : 28;
+
+    if (month == 4 || month == 6 || month == 9 || month == 11)
+        return 30;
+
+    return 31;
+}
+
+
+int isValidDate(struct Date d) {
+    if (d.year < 1000 || d.year > 9999) return 0;
+    if (d.month < 1 || d.month > 12) return 0;
+    if (d.day < 1 || d.day > getDaysInMonth(d.month, d.year)) return 0;
+    return 1;
+}
+
+
+int convertToDays(struct Date d) {
+    int days = d.day;
+
+    for (int i = 1; i < d.month; i++)
+        days += getDaysInMonth(i, d.year);
+
+    days += (d.year - 1) * 365;
+    days += (d.year - 1)/4 - (d.year - 1)/100 + (d.year - 1)/400;
+
+    return days;
+}
+
+struct Date addDays(struct Date d, int extraDays) {
+    d.day += extraDays;
+
+    while (d.day > getDaysInMonth(d.month, d.year)) {
+        d.day -= getDaysInMonth(d.month, d.year);
+        d.month++;
+
+        if (d.month > 12) {
+            d.month = 1;
+            d.year++;
+        }
+    }
+    return d;
+}
+
+void addTask() {
+    if (count >= MAX) {
+        printf("Task list full!\n");
+        return;
+    }
+ printf("Enter student name: ");
+ printf("In the formate of \"first name_last name:\"");
+    scanf(" %[^\n]", tasks[count].student_name);
+
+    printf("Enter student id: ");
+    printf("In the formate of \"24761Axxxx:\"");
+    scanf(" %[^\n]", tasks[count].student_id);
+    
+long long phone;
+    printf("Enter phone number (10 digits): ");
+    scanf("%lld", &phone);
+
+  
+    long long temp = phone;
+    int digits = 0;
+    while (temp != 0) {
+        temp /= 10;
+        digits++;
+    }
+
+    if (digits != 10) {
+        printf("Invalid phone number ❌. Must be exactly 10 digits.\n");
+        return;  
+    }
+
+    tasks[count].phone_number = phone;
+long long book;
+    printf("Enter Book id \"456789\": ");
+    scanf("%lld", &book);
+
+  
+    temp = book;
+     digits = 0;
+    while (temp != 0) {
+        temp /= 10;
+        digits++;
+    }
+
+    if (digits != 6) {
+        printf("Invalid book id ❌. Must be exactly 10 digits.\n");
+        return;  
+    }
+
+    tasks[count].phone_number = phone;
+
+
+    printf("Enter issue date (dd/mm/yyyy): ");
+    scanf("%d/%d/%d", &tasks[count].issueDate.day,
+                     &tasks[count].issueDate.month,
+                     &tasks[count].issueDate.year);
+    if (!isValidDate(tasks[count].issueDate)) {
+        printf("Invalid date!\n");
+        return;
+    }
+
+    tasks[count].deadline = addDays(tasks[count].issueDate, 15);
+    tasks[count].submited = 0;
+   printf("Details entered ✅\1p");
+   printf("Deadline: %02d/%02d/%04d\n",
+           tasks[count].deadline.day,
+           tasks[count].deadline.month,
+           tasks[count].deadline.year);
+
+    count++;
+}
+void viewTasks() {
+    if (count == 0) {
+        printf("No books are issued\n");
+        return;
+    }
+
+    for (int i = 0; i < count; i++) {
+        printf("%d. %s | Issue: %02d/%02d/%04d | Deadline: %02d/%02d/%04d | %s\n",
+               i + 1,
+               tasks[i].student_name,
+               tasks[i].issueDate.day, tasks[i].issueDate.month, tasks[i].issueDate.year,
+               tasks[i].deadline.day, tasks[i].deadline.month, tasks[i].deadline.year,
+               tasks[i].submited ? "submited" : "Pending");
+    }
+}
+void completeTask() {
+    int num;
+    struct Date submit;
+    int lateDays, fine = 0;
+    viewTasks();
+    printf("Enter serial number: ");
+    scanf("%d", &num);
+    if(tasks[num-1].submited == 1){
+    printf("submited");
+return;
+    }
+    if (num < 1 || num > count) {
+        printf("Invalid choice!\n");
+        return;
+    }
+
+    printf("Enter submitted date (dd/mm/yyyy): ");
+    scanf("%d/%d/%d", &submit.day, &submit.month, &submit.year);
+
+    if (!isValidDate(submit)) {
+        printf("Invalid date!\n");
+        return;
+    }
+
+    int submitDays = convertToDays(submit);
+    int deadlineDays = convertToDays(tasks[num - 1].deadline);
+
+    lateDays = submitDays - deadlineDays;
+
+    if (lateDays <= 0) {
+        printf("submited on time ✅\n");
+    } else {
+        printf("Late by %d days\n", lateDays);
+        fine = lateDays; // simple fine
+        printf("Fine: Rs. %d 💰\n", fine);
+    }
+
+    tasks[num - 1].submited = 1;
+}
+int main() {
+    int choice;
+
+    while (1) {
+        printf("\n--- Library Circulation Manager ---\n");
+        printf("1. Add student details\n");
+        printf("2. View details\n");
+        printf("3. submit\n");
+        printf("5. Exit\n");
+
+        printf("Enter choice: ");
+        scanf("%d", &choice);
+
+        switch (choice) {
+            case 1: addTask(); break;
+            case 2: viewTasks(); break;
+            case 3: completeTask(); break;
+            case 4: return 0;
+            default: printf("Invalid choice!\n");
+        }
+    }
+}
